@@ -2,7 +2,7 @@
 =============================================================
   DELIVERY RESCUE BACKEND  —  Agentic AI Last-Mile System
 =============================================================
-  Stack  : FastAPI · LangGraph · Groq API (Llama 3) · Whisper · OSM · Twilio
+  Stack  : FastAPI · LangGraph · Groq API (Llama 3 & Whisper) · OSM · Twilio
   Author : Delivery Rescue Team
 =============================================================
 """
@@ -436,7 +436,7 @@ async def voice_agent(state: RescueState) -> dict:
 
     if not call_answered and not state.get("fallback_triggered"):
         updates["fallback_triggered"] = True
-        updates["status_message"] = "📵 No answer. Sending WhatsApp voice note in local dialect..."
+        updates["status_message"] = "json No answer. Sending WhatsApp voice note in local dialect..."
         log.info(f"[{state['order_id']}] No answer — WhatsApp fallback triggered")
         if not transcript:
             return {
@@ -905,13 +905,11 @@ async def rescue_ws(ws: WebSocket, order_id: str):
             pass
 
 # ──────────────────────────────────────────────────────────────
-#  REST: TRANSCRIBE AUDIO (Whisper)
+#  REST: TRANSCRIBE AUDIO (Groq Cloud Whisper API)
 # ──────────────────────────────────────────────────────────────
 @app.post("/api/transcribe")
 async def transcribe_audio(audio: UploadFile = File(...)):
     try:
-        import whisper
-
         content = await audio.read()
         suffix = Path(audio.filename or "audio.webm").suffix or ".webm"
 
@@ -919,38 +917,27 @@ async def transcribe_audio(audio: UploadFile = File(...)):
             tmp.write(content)
             tmp_path = tmp.name
 
-        model = whisper.load_model("base")
-        result = model.transcribe(
-            tmp_path,
-            language="hi",
-            task="transcribe",
-            fp16=False,
-            initial_prompt="Aapka delivery address landmark ke saath batayein, Relay your Delivery Address with Landmark"
-        )
-
-        segments = result.get("segments", [])
-        low_conf = [s for s in segments if s.get("no_speech_prob", 0) > 0.55]
-        noise = len(low_conf) > len(segments) * 0.35 if segments else False
+        groq_client = get_groq()
+        with open(tmp_path, "rb") as audio_file:
+            transcription = groq_client.audio.transcriptions.create(
+                file=(Path(tmp_path).name, audio_file.read()),
+                model="whisper-large-v3-turbo",
+                language="hi",
+                prompt="Aapka delivery address landmark ke saath batayein, Relay your Delivery Address with Landmark",
+                response_format="json"
+            )
 
         Path(tmp_path).unlink(missing_ok=True)
+        text_out = transcription.text.strip() if hasattr(transcription, 'text') else transcription.get("text", "").strip()
 
         return {
-            "transcript":     result["text"].strip(),
-            "language":       result.get("language", "hi"),
-            "noise_detected": noise,
-            "duration_secs":  segments[-1]["end"] if segments else 0,
-            "source":         "whisper_base",
-        }
-
-    except ImportError:
-        return {
-            "transcript":     "Panchayat bhawan ke peeche teesra ghar neeli deewar",
+            "transcript":     text_out,
             "language":       "hi",
             "noise_detected": False,
-            "duration_secs":  3.5,
-            "source":         "mock_fallback",
-            "note":           "Install openai-whisper for real transcription",
+            "duration_secs":  0,
+            "source":         "groq_whisper_api",
         }
+
     except Exception as e:
         log.error(f"Transcription error: {mask_secrets(str(e))}")
         raise HTTPException(status_code=500, detail=mask_secrets(str(e)))
@@ -1125,22 +1112,28 @@ async def _process_twilio_recording(call_sid: str, recording_url: str):
             tmp.write(audio_bytes)
             tmp_path = tmp.name
 
-        publish(status="transcribing", status_message="🧠 Transcribing audio with Whisper...")
+        publish(status="transcribing", status_message="🧠 Transcribing audio with Groq Whisper API...")
         try:
-            import whisper
-            model = whisper.load_model("base")
-            result = model.transcribe(tmp_path, language="hi", task="transcribe", fp16=False, initial_prompt="Hanuman mandir ke paas, bus stand wali gali. Near landmark.")
-            transcript = result["text"].strip()
-            detected_lang = result.get("language", "")
-        except ImportError:
+            groq_client = get_groq()
+            with open(tmp_path, "rb") as audio_file:
+                transcription = groq_client.audio.transcriptions.create(
+                    file=(Path(tmp_path).name, audio_file.read()),
+                    model="whisper-large-v3-turbo",
+                    language="hi",
+                    prompt="Hanuman mandir ke paas, bus stand wali gali. Near landmark.",
+                    response_format="json"
+                )
+            transcript = transcription.text.strip() if hasattr(transcription, 'text') else transcription.get("text", "").strip()
+            detected_lang = "hi"
+        except Exception as whisper_err:
             transcript = ""
             detected_lang = ""
-            log.warning("[Twilio] openai-whisper not installed — cannot transcribe real call audio.")
+            log.error(f"[Twilio] Groq Whisper API failed: {mask_secrets(str(whisper_err))}")
         finally:
             Path(tmp_path).unlink(missing_ok=True)
 
         if not transcript:
-            publish(status="error", error="Empty transcript — check Whisper install / call audio.")
+            publish(status="error", error="Empty transcript — check Groq API Key / call recording.")
             return
 
         publish(
@@ -1211,15 +1204,8 @@ async def health():
         "circuit_breaker":   groq_breaker.state,
         "graph_nodes":       ["voice_agent", "spatial_agent", "route_agent", "escalate"],
         "osm_enabled":       True,
-        "whisper_available": _check_whisper(),
+        "whisper_available": bool(os.environ.get("GROQ_API_KEY")),
     }
-
-def _check_whisper() -> bool:
-    try:
-        import whisper
-        return True
-    except ImportError:
-        return False
 
 # ──────────────────────────────────────────────────────────────
 #  REST: LIST LANDMARKS

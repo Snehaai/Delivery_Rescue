@@ -23,7 +23,8 @@ python-dotenv==1.0.1
 
 # Audio transcription (optional — install separately)
 # openai-whisper==20240930
-openai-whisper==20250625
+#openai-whisper==20250625
+
 # ffmpeg must be installed system-wide: brew install ffmpeg / apt install ffmpeg
 
 # Twilio — real outbound calling (optional — mock works without this)
@@ -36,16 +37,16 @@ python-multipart==0.0.12
 websockets==13.1
 
 
-torch==2.13.0
-tiktoken==0.13.0
-numpy==2.4.6
-numba==0.66.0
-llvmlite==0.48.0
-tqdm==4.69.0
-more-itertools==11.1.0
+#torch==2.13.0
+#tiktoken==0.13.0
+#numpy==2.4.6
+#numba==0.66.0
+#llvmlite==0.48.0
+#tqdm==4.69.0
+#more-itertools==11.1.0
 
-requests==2.34.2
-jinja2==3.1.6
-networkx==3.6.1
-fsspec==2026.6.0
-regex==2026.7.10
+# requests==2.34.2
+# jinja2==3.1.6
+# networkx==3.6.1
+# fsspec==2026.6.0
+# regex==2026.7.10
