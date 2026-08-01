@@ -1,281 +1,409 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Delivery Rescue — Agentic AI</title>
+<html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Delivery Rescue</title>
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Veda+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "error-container": "#ffdad6",
+          "inverse-on-surface": "#f3f1e2",
+          "surface": "#fcfaeb",
+          "on-primary-fixed": "#061845",
+          "tertiary": "#31240e",
+          "on-tertiary": "#ffffff",
+          "on-error": "#ffffff",
+          "on-secondary-container": "#596952",
+          "on-error-container": "#93000a",
+          "on-tertiary-fixed-variant": "#53452c",
+          "outline-variant": "#c5c6d0",
+          "surface-tint": "#4e5d8c",
+          "surface-container-high": "#eae9da",
+          "error": "#ba1a1a",
+          "tertiary-container": "#483a22",
+          "surface-dim": "#dcdbcc",
+          "on-primary": "#ffffff",
+          "on-tertiary-fixed": "#251a05",
+          "secondary-container": "#d6e8cc",
+          "secondary-fixed": "#d6e8cc",
+          "on-surface": "#1c1c13",
+          "inverse-surface": "#313127",
+          "on-primary-fixed-variant": "#364572",
+          "primary-fixed-dim": "#b6c5fb",
+          "on-primary-container": "#96a5d9",
+          "primary-fixed": "#dbe1ff",
+          "on-secondary": "#ffffff",
+          "primary-container": "#2b3a67",
+          "inverse-primary": "#b6c5fb",
+          "surface-bright": "#fcfaeb",
+          "tertiary-fixed": "#f6dfbd",
+          "primary": "#142450",
+          "background": "#fcfaeb",
+          "surface-container-low": "#f6f4e5",
+          "on-secondary-fixed-variant": "#3c4b36",
+          "surface-container-lowest": "#ffffff",
+          "on-background": "#1c1c13",
+          "secondary-fixed-dim": "#baccb1",
+          "on-secondary-fixed": "#111f0e",
+          "on-surface-variant": "#45464f",
+          "surface-variant": "#e5e3d4",
+          "outline": "#757680",
+          "on-tertiary-container": "#b8a485",
+          "secondary": "#53634d",
+          "surface-container": "#f0eee0",
+          "surface-container-highest": "#e5e3d4",
+          "tertiary-fixed-dim": "#d9c4a3"
+        },
+        borderRadius: { DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem" },
+        spacing: { lg:"24px", xl:"40px", unit:"4px", xxl:"64px", gutter:"24px", margin:"32px", sm:"8px", md:"16px", xs:"4px" },
+        fontFamily: {
+          "label-sm":["DM Sans"], "body-lg":["DM Sans"], "headline-lg":["Veda Sans", "sans-serif"], "body-md":["DM Sans"],
+          "display-lg":["Veda Sans", "sans-serif"], "headline-lg-mobile":["Veda Sans", "sans-serif"], "label-md":["DM Sans"], "headline-md":["Veda Sans", "sans-serif"]
+        },
+        fontSize: {
+          "label-sm":["12px",{lineHeight:"1.2",letterSpacing:"0.05em",fontWeight:"700"}],
+          "body-lg":["18px",{lineHeight:"1.6",fontWeight:"400"}],
+          "headline-lg":["32px",{lineHeight:"1.2",letterSpacing:"-0.01em",fontWeight:"600"}],
+          "body-md":["16px",{lineHeight:"1.5",fontWeight:"400"}],
+          "display-lg":["48px",{lineHeight:"1.1",letterSpacing:"-0.02em",fontWeight:"700"}],
+          "headline-lg-mobile":["28px",{lineHeight:"1.2",fontWeight:"600"}],
+          "label-md":["14px",{lineHeight:"1.4",letterSpacing:"0.02em",fontWeight:"500"}],
+          "headline-md":["24px",{lineHeight:"1.3",fontWeight:"500"}]
+        }
+      }
+    }
+  }
+</script>
+
 <style>
-  :root{
-    --purple:#9B2FCB; --pink:#F43397; --bg:#F8F0FF; --card:#fff;
-    --text:#1A1A2E; --muted:#6B7280; --border:#E8D5F5;
-    --green:#00A86B; --orange:#FF8C00; --red:#E53935;
-    --grad:linear-gradient(135deg,var(--purple),var(--pink));
-  }
-  *{box-sizing:border-box;}
-  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);}
-  button{cursor:pointer;border:none;font-family:inherit;}
-  input,select{font-family:inherit;}
-
-  /* ---------- LOGIN ---------- */
-  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--grad);}
-  .loginCard{background:#fff;border-radius:20px;padding:36px;width:340px;box-shadow:0 20px 60px rgba(0,0,0,.25);}
-  .loginCard h1{font-size:20px;margin:0 0 4px;color:var(--purple);}
-  .loginCard p{font-size:13px;color:var(--muted);margin:0 0 20px;}
-  .loginCard label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin:10px 0 4px;}
-  .loginCard input{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;}
-  .loginCard button{width:100%;margin-top:18px;background:var(--grad);color:#fff;padding:13px;border-radius:10px;font-weight:700;font-size:14px;}
-  .loginHint{margin-top:14px;font-size:11px;color:var(--muted);background:var(--bg);padding:8px 10px;border-radius:8px;line-height:1.5;}
-  .loginErr{color:var(--red);font-size:12px;margin-top:8px;min-height:16px;}
-
-  /* ---------- DASHBOARD ---------- */
+  body{font-family:'DM Sans',sans-serif;background-color:#fcfaeb;}
+  h1, h2, h3, .font-headline-lg, .font-headline-md, .font-display-lg { font-family: 'Veda Sans', sans-serif !important; }
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;}
+  .custom-scrollbar::-webkit-scrollbar{width:4px;height:4px;}
+  .custom-scrollbar::-webkit-scrollbar-track{background:transparent;}
+  .custom-scrollbar::-webkit-scrollbar-thumb{background:#c5c6d0;border-radius:10px;}
+  .hairline-border{border:1px solid rgba(20,36,80,0.1);}
+  input:focus,select:focus{outline:none;border-color:#142450 !important;}
+  #map{width:100%;height:100%;}
+  .leaflet-container{background:#e5e3d4;font-family:'DM Sans',sans-serif;}
+  #loginScreen{display:flex;}
   #dashboard{display:none;}
-  header{background:var(--grad);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;color:#fff;flex-wrap:wrap;gap:10px;}
-  header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;}
-  header .brand .badge{background:#ffffff33;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;}
-  header .right{display:flex;align-items:center;gap:12px;font-size:13px;}
-  header input.cfg{padding:6px 10px;border-radius:8px;border:none;font-size:12px;width:190px;}
-  header button.logout{background:#ffffff26;color:#fff;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;}
-
-  .grid{display:grid;grid-template-columns:290px 1fr 340px;gap:16px;padding:16px;align-items:start;}
-  @media (max-width:1000px){.grid{grid-template-columns:1fr;}}
-
-  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(155,47,203,0.06);}
-  .card h3{margin:0 0 12px;font-size:13px;color:var(--purple);text-transform:uppercase;letter-spacing:.4px;}
-
-  .orderCard{border:1px solid var(--border);border-left:4px solid var(--muted);border-radius:12px;padding:10px 12px;margin-bottom:10px;cursor:pointer;transition:.15s;}
-  .orderCard:hover{box-shadow:0 4px 14px rgba(155,47,203,.12);}
-  .orderCard.selected{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple)33;}
-  .orderCard.rescued{border-left-color:var(--green);}
-  .orderCard.escalated{border-left-color:var(--red);}
-  .orderCard .oid{font-size:11px;color:var(--purple);font-weight:700;}
-  .orderCard .cust{font-weight:700;font-size:14px;}
-  .orderCard .addr{font-family:monospace;font-size:11px;background:var(--bg);padding:4px 6px;border-radius:6px;margin-top:6px;color:var(--text);}
-  .statusPill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:6px;}
-  .statusPill.pending{background:#FFF4E5;color:var(--orange);}
-  .statusPill.rescued{background:#E5FFF2;color:var(--green);}
-  .statusPill.escalated{background:#FFE5E5;color:var(--red);}
-
-  .tabs{display:flex;gap:8px;margin-bottom:14px;}
-  .tabBtn{flex:1;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-weight:700;font-size:13px;color:var(--muted);}
-  .tabBtn.active{background:var(--grad);color:#fff;border-color:transparent;}
-
-  .field label{font-size:11px;font-weight:700;color:var(--muted);display:block;margin:8px 0 4px;}
-  .field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;}
-
-  .actionBtn{width:100%;margin-top:12px;background:var(--grad);color:#fff;padding:13px;border-radius:10px;font-weight:700;font-size:14px;}
-  .actionBtn:disabled{background:#ccc;cursor:not-allowed;}
-  .actionBtn.secondary{background:var(--text);}
-
-  .warnBanner{background:#FFF4E5;border:1px solid #FF8C0044;border-radius:10px;padding:8px 12px;font-size:12px;color:#7A4A00;margin-bottom:10px;}
-  .liveAddr{margin-top:14px;background:#F0E5FF;border:2px dashed var(--purple);border-radius:12px;padding:14px;text-align:center;}
-  .liveAddr .lbl{font-size:11px;color:var(--purple);font-weight:700;margin-bottom:4px;}
-  .liveAddr .txt{font-family:monospace;font-size:15px;font-weight:700;}
-
-  .log{margin-top:14px;max-height:180px;overflow-y:auto;background:#fafafa;padding:10px;border-radius:10px;border:1px solid var(--border);}
-  .log-item{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #f2f2f2;font-size:12px;}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--purple);margin-top:5px;flex-shrink:0;}
-  .log-item b{text-transform:capitalize;}
-
-  #map{height:230px;border-radius:12px;margin-bottom:12px;}
-  .confBar{height:10px;border-radius:6px;background:#eee;overflow:hidden;margin-top:6px;}
-  .confBar .fill{height:100%;transition:.4s;}
-  .confRow{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px;}
-  .resultBox{margin-top:10px;padding:12px;border-radius:10px;font-size:13px;}
-  .resultBox.ok{background:#F0FFF7;border:1px solid var(--green);}
-  .resultBox.flag{background:#FFF8E5;border:1px solid var(--orange);}
-  .resultBox.fail{background:#FFF0F0;border:1px solid var(--red);}
-  .candBtn{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:12px;}
-  .candBtn:hover{border-color:var(--purple);}
-  .muted{color:var(--muted);font-size:12px;}
-  .placeholder{color:var(--muted);font-size:13px;text-align:center;padding:40px 10px;}
-
-  /* Accordion styles */
-  .accordion-header {
-    background: var(--bg); color: var(--purple); font-weight: bold; font-size: 12px;
-    padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; margin-top: 15px;
-  }
-  .accordion-content { display: none; padding: 10px 0; }
 </style>
 </head>
-<body>
+<body class="bg-background text-on-background selection:bg-secondary-container">
 
-<!-- ================= LOGIN ================= -->
-<div id="loginScreen">
-  <div class="loginCard">
-    <h1>🚚 Delivery Rescue</h1>
-    <p>Driver Login · Powered by Agentic AI</p>
-    <label>Driver ID</label>
-    <input id="loginUser" placeholder="e.g. driver1" />
-    <label>Password</label>
-    <input id="loginPass" type="password" placeholder="••••••" />
-    <button onclick="doLogin()">Log In</button>
-    <div class="loginErr" id="loginErr"></div>
-    <div class="loginHint">Demo accounts:<br>
-      <b>driver1 / pass123</b> — Rajesh Kumar (Muzaffarpur route)<br>
-      <b>driver2 / pass456</b> — Amit Singh (Darbhanga/Gorakhpur route)
-    </div>
-  </div>
-</div>
-
-<!-- ================= DASHBOARD ================= -->
-<div id="dashboard">
-  <header>
-    <div class="brand">🚚 Delivery Rescue <span class="badge">Powered by Agentic AI</span></div>
-    <div class="right">
-      <span id="driverNameLbl"></span>
-      <input class="cfg" id="backendUrlInput" value="" title="Backend URL (use your ngrok https URL when calling)" />
-      <button class="logout" onclick="doLogout()">Logout</button>
+<!-- ============================================================
+     LOGIN SCREEN
+     ============================================================ -->
+<div id="loginScreen" class="min-h-screen flex-col">
+  <header class="w-full top-0 bg-background z-50">
+    <div class="flex justify-between items-center px-gutter py-md max-w-[1200px] mx-auto">
+      <div class="font-headline-md text-headline-md font-bold text-primary">Delivery Rescue</div>
+      <div class="flex items-center gap-sm">
+        <button class="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-xs">
+          <span class="material-symbols-outlined">help_outline</span>
+          <span class="font-label-md text-label-md">Support</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <div class="grid">
-    <!-- LEFT: Delivery Queue -->
-    <div class="card">
-      <h3>📋 Today's Delivery Queue</h3>
-      <div id="queueList"></div>
+  <main class="flex-grow flex flex-col items-center justify-center px-gutter py-xl relative">
+    <section class="z-10 w-full max-w-[440px]">
+      <div class="bg-surface-container-lowest rounded-xl p-lg border border-surface-container" style="box-shadow:0 4px 20px rgba(44,59,99,0.05);">
+        <div class="mb-lg text-center">
+          <h1 class="font-headline-lg text-headline-lg text-primary mb-xs">Welcome Back, Driver</h1>
+          <p class="font-body-md text-body-md text-on-surface-variant">Access your precision logistics dashboard.</p>
+        </div>
+
+        <form id="loginForm" class="space-y-md" onsubmit="return false;">
+          <div class="space-y-xs">
+            <label class="font-label-md text-label-md text-primary block" for="driver-id">Driver ID</label>
+            <div class="relative group">
+              <div class="absolute inset-y-0 left-0 pl-md flex items-center pointer-events-none">
+                <span class="material-symbols-outlined text-outline">badge</span>
+              </div>
+              <input class="w-full bg-white border border-surface-container-high rounded-lg py-md pl-xl pr-md text-on-surface placeholder:text-outline-variant transition-all font-body-md" id="driver-id" name="driver-id" placeholder="e.g. driver1" type="text" autocomplete="username">
+            </div>
+          </div>
+
+          <div class="space-y-xs">
+            <label class="font-label-md text-label-md text-primary block" for="password">Password</label>
+            <div class="relative group">
+              <div class="absolute inset-y-0 left-0 pl-md flex items-center pointer-events-none">
+                <span class="material-symbols-outlined text-outline">lock</span>
+              </div>
+              <input class="w-full bg-white border border-surface-container-high rounded-lg py-md pl-xl pr-lg text-on-surface placeholder:text-outline-variant transition-all font-body-md" id="password" name="password" placeholder="••••••••" type="password" autocomplete="current-password">
+              <button class="absolute inset-y-0 right-0 pr-md flex items-center text-outline hover:text-primary transition-colors" onclick="togglePassword()" type="button">
+                <span class="material-symbols-outlined" id="password-toggle-icon">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginErr" class="text-error font-label-md text-label-md min-h-[16px]"></div>
+
+          <div class="pt-sm">
+            <button id="loginSubmitBtn" class="w-full bg-primary text-on-primary font-label-md text-label-md py-md rounded-lg flex justify-center items-center gap-sm hover:opacity-90 active:scale-[0.98] transition-all shadow-md" type="submit">
+              <span>Log In</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+          </div>
+
+          <div class="text-center pt-xs">
+            <a class="font-label-md text-label-md text-secondary hover:text-primary transition-colors underline-offset-4 hover:underline" href="#">Forgot Credentials?</a>
+          </div>
+        </form>
+
+        <div class="hidden mt-md h-1 w-full bg-surface-container rounded-full overflow-hidden" id="loading-bar">
+          <div class="h-full bg-on-tertiary-container animate-pulse w-full"></div>
+        </div>
+
+        <div class="mt-md text-center font-label-sm text-label-sm text-outline">
+          Demo: <span class="font-bold text-on-surface-variant">driver1 / driver@1pass</span> &nbsp;·&nbsp; <span class="font-bold text-on-surface-variant">driver2 / driver@2pass</span>
+        </div>
+      </div>
+
+      <div class="mt-lg flex justify-center">
+        <div class="inline-flex items-center gap-xs px-md py-xs bg-tertiary-fixed rounded-full text-on-tertiary-fixed font-label-sm text-label-sm shadow-sm border border-tertiary-fixed-dim">
+          <span class="material-symbols-outlined text-[16px]">smart_toy</span>
+          <span>Powered by Agentic AI</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full bottom-0 bg-surface-container-low">
+    <div class="flex flex-col md:flex-row justify-between items-center px-gutter py-lg max-w-[1200px] mx-auto gap-md">
+      <div class="font-label-md text-label-md font-bold text-primary">Delivery Rescue</div>
+      <div class="font-label-md text-label-md text-secondary text-center">© 2026 Delivery Rescue. @Snehaai.</div>
+      <div class="flex gap-md">
+        <a class="font-label-md text-label-md text-on-secondary-fixed-variant hover:text-primary transition-colors" href="#">Support</a>
+        <a class="font-label-md text-label-md text-on-secondary-fixed-variant hover:text-primary transition-colors" href="#">Privacy</a>
+        <a class="font-label-md text-label-md text-on-secondary-fixed-variant hover:text-primary transition-colors" href="#">Terms</a>
+      </div>
     </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     DASHBOARD
+     ============================================================ -->
+<div id="dashboard">
+  <header class="bg-primary text-on-primary flex justify-between items-center w-full px-lg h-16 max-w-[1920px] mx-auto sticky top-0 z-50">
+    <div class="flex items-center gap-xl">
+      <span class="font-headline-md text-headline-md font-bold text-on-primary">Delivery Rescue</span>
+      <nav class="hidden md:flex gap-md">
+        <a class="font-label-md text-label-md text-on-primary border-b-2 border-primary-fixed pb-1" href="#">Dashboard</a>
+        <!--
+        <a class="font-label-md text-label-md text-on-primary/60 hover:text-on-primary transition-colors" href="#">Dispatch</a>
+        <a class="font-label-md text-label-md text-on-primary/60 hover:text-on-primary transition-colors" href="#">Resources</a>
+        <a class="font-label-md text-label-md text-on-primary/60 hover:text-on-primary transition-colors" href="#">Analytics</a>
+        -->
+      </nav>
+    </div>
+    <div class="flex items-center gap-md">
+      <span id="driverNameLbl" class="font-label-md text-label-md text-on-primary/80 hidden lg:inline"></span>
+      <!-- Hidden Backend URL Field -->
+      <input id="backendUrlInput" class="hidden" placeholder="Backend URL" title="Backend URL">
+      <button onclick="checkTwilioStatus()" class="material-symbols-outlined text-on-primary p-sm hover:bg-white/10 rounded-full cursor-pointer" title="Recheck Twilio status">sync</button>
+      <button onclick="doLogout()" class="material-symbols-outlined text-on-primary p-sm hover:bg-white/10 rounded-full cursor-pointer" title="Logout">logout</button>
+      <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center border border-on-primary/20">
+        <span class="material-symbols-outlined text-on-primary-container text-[18px]">person</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1920px] mx-auto p-lg grid grid-cols-1 lg:grid-cols-12 gap-lg lg:h-[calc(100vh-64px)] lg:overflow-hidden">
+
+    <!-- LEFT: Queue -->
+    <aside class="lg:col-span-3 flex flex-col gap-md lg:overflow-hidden">
+      <div class="flex items-center justify-between mb-sm">
+        <h2 class="font-headline-md text-headline-md text-primary">Today's Queue</h2>
+        <span id="queueCountBadge" class="font-label-sm text-label-sm px-sm py-1 bg-tertiary-container/10 text-tertiary-fixed-dim rounded-full">0 Active</span>
+      </div>
+      <div id="queueList" class="flex-1 lg:overflow-y-auto pr-2 custom-scrollbar flex flex-col gap-sm"></div>
+    </aside>
 
     <!-- MIDDLE: Rescue Console -->
-    <div class="card">
-      <h3>🛠️ Rescue Console</h3>
-      <div id="consolePlaceholder" class="placeholder">Select an order from the queue to begin.</div>
-
-      <div id="consoleBody" style="display:none;">
-        <div id="orderSummary"></div>
-
-        <div class="tabs">
-          <button class="tabBtn active" id="tabCallBtn" onclick="switchTab('call')">📞 Call (Twilio)</button>
-          <button class="tabBtn" id="tabTypeBtn" onclick="switchTab('type')">⌨️ Type Instead</button>
+    <section class="lg:col-span-5 flex flex-col gap-lg lg:overflow-hidden">
+      <div class="bg-surface-container hairline-border rounded-xl p-lg flex flex-col h-full lg:overflow-y-auto custom-scrollbar">
+        <div class="flex items-center justify-between mb-lg">
+          <h2 class="font-headline-md text-headline-md text-primary">Rescue Console</h2>
         </div>
 
-        <!-- CALL TAB -->
-        <div id="callTab">
-          <div id="twilioWarn" class="warnBanner" style="display:none;"></div>
-          <div class="field">
-            <label>Phone number to call (enter fresh each time — no saved numbers)</label>
-            <input id="phoneInput" placeholder="+91XXXXXXXXXX" />
-          </div>
-          <button class="actionBtn" id="startCallBtn" onclick="startCall()">📞 Start Call</button>
-          <div id="liveAddrBox" class="liveAddr" style="display:none;">
-            <div class="lbl">📢 CALL IN PROGRESS — read this out when you pick up</div>
-            <div class="txt" id="liveAddrTxt"></div>
-          </div>
-          <div class="muted" id="callStatusMsg" style="margin-top:8px;"></div>
+        <div id="consolePlaceholder" class="flex-1 flex items-center justify-center text-center font-body-md text-body-md text-on-surface-variant px-md">
+          Select an order from the queue to begin.
         </div>
 
-        <!-- TYPE TAB -->
-        <div id="typeTab" style="display:none;">
-          <div class="field">
-            <label>Assigned addresses for this driver</label>
-            <select id="addrDropdown" onchange="onDropdownPick()"></select>
+        <div id="consoleBody" style="display:none;" class="flex flex-col flex-1">
+          <!-- Order summary -->
+          <div class="grid grid-cols-2 gap-md mb-md">
+            <div class="flex flex-col gap-xs">
+              <label class="font-label-sm text-label-sm text-on-surface-variant">Order ID</label>
+              <div id="summaryOrderId" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-primary font-bold font-mono text-sm"></div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label class="font-label-sm text-label-sm text-on-surface-variant">Customer</label>
+              <div id="summaryCustomer" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm"></div>
+            </div>
           </div>
-          <div class="field">
-            <label>Address text (edit freely, e.g. add more detail on retry)</label>
-            <input id="typedAddr" />
+          <div class="flex flex-col gap-xs mb-lg">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">Address on file (unclear)</label>
+            <div id="summaryAddr" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface font-mono text-xs leading-relaxed"></div>
           </div>
-          <div class="field">
-            <label>Pincode / ZIP</label>
-            <input id="typedPincode" />
-          </div>
-          <div class="field">
-            <label>City</label>
-            <input id="typedCity" placeholder="city" />
-          </div>
-          <div class="field">
-            <label>State / Province</label>
-            <input id="typedState" placeholder="State" />
-          </div>
-          <!-- Hidden Country Field (Strictly India) -->
-          <input type="hidden" id="typedCountry" value="India" />
-          <button class="actionBtn secondary" onclick="runManual()">Run Rescue on This Text →</button>
-          
-          <hr style="border:0; border-top:1px dashed var(--border); margin:15px 0;">
-          
-          <!-- ACCORDION DROPDOWN FOR FREE-FORM ADDRESS TEST INPUT -->
-          <div class="accordion-header" onclick="toggleAccordion()">
-            <span>✨ Advanced: Free-form Address Geocode Test</span>
-            <span id="accordionArrow">▼</span>
-          </div>
-          
-          <div class="accordion-content" id="freeAddressAccordion">
-            <div class="field">
-              <label>📍 Address text:</label>
-              <input 
-                type="text" 
-                id="freeAddress" 
-                placeholder="e.g., Hanuman mandir ke paas" 
-                style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px;"
-              />
-              
-              <div style="display:flex; gap:8px; margin-top:8px;">
-                <div style="flex:1;">
-                  <label>City:</label>
-                  <input type="text" id="freeCity" placeholder="e.g. Muzaffarpur"
-                    style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px;" />
-                </div>
-                <div style="flex:1;">
-                  <label>State / Province:</label>
-                  <input type="text" id="freeState" placeholder="e.g. Bihar"
-                    style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px;" />
-                </div>
-              </div>
-              <div class="muted" style="margin-top:4px; font-size:11px;">
-                Geocoding restricted strictly to **India**.
-              </div>
 
-              <button class="actionBtn" onclick="testFreeAddress(event)" style="margin-top:8px;">🔍 Geocode</button>
+          <!-- Tabs -->
+          <div class="bg-surface-container-low p-1 rounded-lg flex gap-1 hairline-border mb-lg">
+            <button id="tabCallBtn" onclick="switchTab('call')" class="flex-1 px-md py-2 font-label-md text-label-md bg-white text-primary rounded-md shadow-sm transition-all">📞 Call</button>
+            <button id="tabTypeBtn" onclick="switchTab('type')" class="flex-1 px-md py-2 font-label-md text-label-md text-on-surface-variant hover:bg-surface-variant rounded-md transition-all">⌨️ Type Instead</button>
+          </div>
+
+          <!-- CALL TAB -->
+          <div id="callTab">
+            <div id="twilioWarn" class="hidden mb-md p-sm rounded-lg bg-tertiary-container/10 text-on-tertiary-fixed-variant font-body-md text-sm border border-tertiary-fixed-dim/40"></div>
+            <div class="flex flex-col gap-xs mb-md">
+              <label class="font-label-sm text-label-sm text-on-surface-variant">Phone number to call (enter fresh — no saved numbers)</label>
+              <input id="phoneInput" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface font-mono text-sm" placeholder="+91XXXXXXXXXX" type="text">
+            </div>
+            <button id="startCallBtn" onclick="startCall()" class="w-full bg-primary text-on-primary py-md rounded-lg font-label-md text-label-md flex items-center justify-center gap-sm hover:opacity-90 transition-all shadow-md active:scale-[0.98]">
+              <span class="material-symbols-outlined">call</span>
+              <span>Start Call</span>
+            </button>
+            <div id="liveAddrBox" style="display:none;" class="mt-md p-md rounded-lg bg-secondary-container border border-secondary/30 text-center">
+              <div class="font-label-sm text-label-sm text-on-secondary-container mb-xs">📢 CALL IN PROGRESS — read this out when you pick up</div>
+              <div id="liveAddrTxt" class="font-mono font-bold text-on-surface"></div>
+            </div>
+            <div id="callStatusMsg" class="mt-sm font-body-md text-sm text-on-surface-variant"></div>
+          </div>
+
+          <!-- TYPE TAB -->
+          <div id="typeTab" style="display:none;">
+            <div class="flex flex-col gap-xs mb-md">
+              <label class="font-label-sm text-label-sm text-on-surface-variant">Assigned addresses for this driver</label>
+              <select id="addrDropdown" onchange="onDropdownPick()" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm appearance-none"></select>
+            </div>
+            <div class="flex flex-col gap-xs mb-md">
+              <label class="font-label-sm text-label-sm text-on-surface-variant">Address text (edit freely, e.g. add detail on retry)</label>
+              <input id="typedAddr" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-md mb-md">
+              <div class="flex flex-col gap-xs">
+                <label class="font-label-sm text-label-sm text-on-surface-variant">Pincode / ZIP</label>
+                <input id="typedPincode" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface font-mono text-sm">
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label class="font-label-sm text-label-sm text-on-surface-variant">City</label>
+                <input id="typedCity" placeholder="city" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm">
+              </div>
+            </div>
+            <div class="flex flex-col gap-xs mb-md">
+              <label class="font-label-sm text-label-sm text-on-surface-variant">State / Province</label>
+              <input id="typedState" placeholder="State" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm">
+            </div>
+            <input type="hidden" id="typedCountry" value="India">
+
+            <button onclick="runManual()" class="w-full bg-secondary text-on-secondary py-md rounded-lg font-label-md text-label-md flex items-center justify-center gap-sm hover:opacity-90 transition-all shadow-md active:scale-[0.98]">
+              <span class="material-symbols-outlined">travel_explore</span>
+              <span>Run Rescue on This Text</span>
+            </button>
+
+            <div class="mt-lg pt-md border-t border-outline-variant/40">
+              <div class="flex justify-between items-center cursor-pointer p-sm rounded-lg bg-surface-container-low hairline-border" onclick="toggleAccordion()">
+                <span class="font-label-md text-label-md text-primary">✨ Advanced: Free-form Address Geocode Test</span>
+                <span id="accordionArrow" class="material-symbols-outlined text-primary">expand_more</span>
+              </div>
+              <div class="hidden mt-md flex flex-col gap-md" id="freeAddressAccordion">
+                <div class="flex flex-col gap-xs">
+                  <label class="font-label-sm text-label-sm text-on-surface-variant">📍 Address text</label>
+                  <input id="freeAddress" placeholder="e.g., Hanuman mandir ke paas" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-md">
+                  <div class="flex flex-col gap-xs">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant">City</label>
+                    <input id="freeCity" placeholder="e.g. Muzaffarpur" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm">
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant">State / Province</label>
+                    <input id="freeState" placeholder="e.g. Bihar" class="bg-surface-container-lowest hairline-border p-sm rounded-lg text-on-surface text-sm">
+                  </div>
+                </div>
+                <div class="font-label-sm text-label-sm text-outline">Geocoding restricted strictly to India.</div>
+                <button onclick="testFreeAddress(event)" class="w-full bg-primary text-on-primary py-sm rounded-lg font-label-md text-label-md flex items-center justify-center gap-sm hover:opacity-90 transition-all">
+                  <span class="material-symbols-outlined text-[18px]">search</span>
+                  <span>Geocode</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- RIGHT: Tracker + Map + Confidence + Agent Traces -->
-    <div class="card">
-      <!-- ================= DYNAMIC PIPELINE TRACKER ================= -->
-      <div class="card" style="margin-bottom: 12px; padding: 12px; border-color: var(--purple);">
-        <h4 style="margin:0 0 8px; font-size:11px; color:var(--purple); text-transform:uppercase;">Execution Flow Tracker</h4>
-        
-        <!-- Call Pipeline Indicators -->
-        <div id="callFlowTracker" style="display: flex; gap: 4px; justify-content: space-between; font-size: 10px; font-weight: bold; color: var(--muted);">
-          <span id="step_c1" style="padding: 3px 6px; border-radius: 4px; background: var(--bg);">1. Trigger</span>
-          <span id="step_c2" style="padding: 3px 6px; border-radius: 4px; background: var(--bg);">2. Call</span>
-          <span id="step_c3" style="padding: 3px 6px; border-radius: 4px; background: var(--bg);">3. Record</span>
-          <span id="step_c4" style="padding: 3px 6px; border-radius: 4px; background: var(--bg);">4. Text</span>
-          <span id="step_c5" style="padding: 3px 6px; border-radius: 4px; background: var(--bg);">5. GPS</span>
-        </div>
+    <!-- RIGHT: Map + Intelligence + Agent Flow -->
+    <aside class="lg:col-span-4 flex flex-col gap-md lg:overflow-hidden">
+      <!-- HORIZONTAL AGENT FLOW TRACKER (MOVED ABOVE MAP) -->
+      <div class="bg-surface-container hairline-border rounded-xl p-md">
+        <h3 class="font-label-md text-label-md text-primary mb-sm">Execution Flow</h3>
+        <div id="callFlowTracker" class="flex items-center justify-between relative overflow-x-auto custom-scrollbar py-xs"></div>
+        <div id="typeFlowTracker" class="flex items-center justify-between relative overflow-x-auto custom-scrollbar py-xs" style="display:none;"></div>
+      </div>
 
-        <!-- Manual Type Pipeline Indicators -->
-        <div id="typeFlowTracker" style="display: flex; gap: 4px; justify-content: space-between; font-size: 10px; font-weight: bold; color: var(--muted); display: none;">
-          <span id="step_t1" style="padding: 3px 8px; border-radius: 4px; background: var(--bg); flex: 1; text-align: center;">1. Trigger</span>
-          <span id="step_t2" style="padding: 3px 8px; border-radius: 4px; background: var(--bg); flex: 1; text-align: center;">2. Typed</span>
-          <span id="step_t3" style="padding: 3px 8px; border-radius: 4px; background: var(--bg); flex: 1; text-align: center;">3. GPS</span>
+      <div class="bg-surface-container hairline-border rounded-xl overflow-hidden h-56 lg:h-2/5 relative">
+        <div id="map"></div>
+        <div class="absolute top-md left-md bg-white/90 backdrop-blur-sm p-sm rounded hairline-border z-[400] pointer-events-none">
+          <p class="font-label-sm text-label-sm text-primary flex items-center gap-xs">
+            <span class="w-2 h-2 bg-secondary rounded-full animate-ping"></span>
+            Live Map Tracking
+          </p>
         </div>
       </div>
 
-      <h3>🗺️ Live Location</h3>
-      <div id="map"></div>
-      <div class="confRow"><span>Confidence</span><span id="confPct">—</span></div>
-      <div class="confBar"><div class="fill" id="confFill" style="width:0%;background:#ccc;"></div></div>
-      <div id="resultArea"></div>
-      <div id="candArea"></div>
+      <div class="bg-surface-container hairline-border rounded-xl p-lg flex flex-col flex-1 lg:overflow-hidden">
+        <div class="flex items-center justify-between mb-md">
+          <h3 class="font-label-md text-label-md text-primary">Rescue Intelligence</h3>
+          <div class="text-right">
+            <p class="font-label-sm text-label-sm text-on-surface-variant">Confidence Score</p>
+            <p id="confPct" class="font-headline-md text-headline-md text-secondary font-bold">—</p>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden mb-md">
+          <div id="confFill" class="h-full bg-secondary transition-all duration-500" style="width:0%;"></div>
+        </div>
 
-      <!-- AGENT LOG RELOCATED UNDER THE MAP -->
-      <h3 style="margin-top:20px; margin-bottom: 5px; font-size:12px; color:var(--purple); text-transform:uppercase;">🤖 Agent Execution Traces</h3>
-      <div class="log" id="agentLog"></div>
-    </div>
-  </div>
+        <div id="resultArea" class="mb-sm"></div>
+        <div id="candArea" class="mb-sm flex flex-col gap-xs"></div>
+
+        <div class="flex-1 flex flex-col lg:overflow-hidden">
+          <div class="flex items-center gap-xs mb-sm">
+            <span class="material-symbols-outlined text-primary text-[18px]">terminal</span>
+            <h4 class="font-label-md text-label-md text-primary uppercase tracking-wider">Agent Traces</h4>
+          </div>
+          <div id="agentLog" class="flex-1 bg-surface-dim/30 rounded-lg p-sm font-mono text-[11px] lg:overflow-y-auto custom-scrollbar text-on-surface-variant/80 min-h-[80px]"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
 </div>
 
 <script>
 /* ============================================================
-   DRIVER DATA — assigned deliveries setup
+   DRIVER DATA WITH UPDATED PASSWORDS
    ============================================================ */
 const DRIVERS = {
-  driver1: { pass: "pass123", name: "Rajesh Kumar", route: "Muzaffarpur",
+  driver1: { pass: "driver@1pass", name: "Rajesh Kumar", route: "Muzaffarpur",
     orders: [
       { id:"ORD-4821", customer:"Sunita Devi", item:"Blue Cotton Saree ₹449",
         raw:"Panchayat bhawan ke peeche, teesra ghar, neeli deewar", pincode:"842002", city:"Muzaffarpur",
@@ -290,7 +418,7 @@ const DRIVERS = {
         raw:"Kirana store ke saamne, Ramu bhaiya ki dukan ke paas", pincode:"844111", city:"Vaishali",
         addressStatus:"unclear" },
     ]},
-  driver2: { pass: "pass456", name: "Amit Singh", route: "Darbhanga / Gorakhpur",
+  driver2: { pass: "driver@2pass", name: "Amit Singh", route: "Darbhanga / Gorakhpur",
     orders: [
       { id:"ORD-8801", customer:"Meena Kumari", item:"Cotton Bedsheet Set ₹599",
         raw:"Shiv mandir ke paas, station road", pincode:"841301", city:"Chapra",
@@ -313,92 +441,214 @@ let activeTab = "call";
 let pollTimer = null;
 let map, marker, uncertaintyCircle, candidateMarkers = [];
 
-/* ---------------- PIPELINE VISUAL TRACKER ---------------- */
-function highlightFlowStep(pipeline, activeStepId) {
-  if (pipeline === 'call') {
-    document.getElementById('callFlowTracker').style.display = 'flex';
-    document.getElementById('typeFlowTracker').style.display = 'none';
-    
-    for(let i=1; i<=5; i++) {
-      let el = document.getElementById(`step_c${i}`);
-      if(el) { el.style.background = 'var(--bg)'; el.style.color = 'var(--muted)'; }
-    }
-    let activeEl = document.getElementById(activeStepId);
-    if(activeEl) { activeEl.style.background = 'var(--grad)'; activeEl.style.color = '#fff'; }
-    
-  } else if (pipeline === 'type') {
-    document.getElementById('callFlowTracker').style.display = 'none';
-    document.getElementById('typeFlowTracker').style.display = 'flex';
-    
-    for(let i=1; i<=3; i++) {
-      let el = document.getElementById(`step_t${i}`);
-      if(el) { el.style.background = 'var(--bg)'; el.style.color = 'var(--muted)'; }
-    }
-    let activeEl = document.getElementById(activeStepId);
-    if(activeEl) { activeEl.style.background = 'var(--grad)'; activeEl.style.color = '#fff'; }
+/* ---------------- HORIZONTAL FLOW TRACKER ---------------- */
+const CALL_STEPS = [
+  { id:"step_c1", label:"Trigger" },
+  { id:"step_c2", label:"Dial" },
+  { id:"step_c3", label:"Transcribe" },
+  { id:"step_c4", label:"Extract" },
+  { id:"step_c5", label:"Resolve" },
+];
+const TYPE_STEPS = [
+  { id:"step_t1", label:"Trigger" },
+  { id:"step_t2", label:"Submit" },
+  { id:"step_t3", label:"Resolve" },
+];
+
+function buildFlowTracker(containerId, steps){
+  const c = document.getElementById(containerId);
+  c.innerHTML = steps.map((s, idx) => `
+    <div id="${s.id}" class="flex flex-col items-center flex-1 text-center relative z-10 min-w-[50px]" data-state="pending">
+      <div class="w-6 h-6 rounded-full flex items-center justify-center step-icon-wrap bg-surface-container-highest mb-1 transition-all">
+        <span class="material-symbols-outlined text-[12px] step-icon text-on-surface-variant">circle</span>
+      </div>
+      <p class="font-label-sm text-[10px] step-title text-on-surface-variant leading-tight">${s.label}</p>
+    </div>
+    ${idx < steps.length - 1 ? `<div class="flex-1 h-[2px] bg-outline-variant -mt-4 mx-1"></div>` : ''}
+  `).join('');
+}
+buildFlowTracker('callFlowTracker', CALL_STEPS);
+buildFlowTracker('typeFlowTracker', TYPE_STEPS);
+
+function resetFlowTracker(pipeline) {
+  const steps = pipeline === 'call' ? CALL_STEPS : TYPE_STEPS;
+  steps.forEach(s => {
+    const el = document.getElementById(s.id);
+    if (el) setStepState(el, 'pending');
+  });
+}
+
+function setStepState(el, state){
+  const wrap = el.querySelector('.step-icon-wrap');
+  const icon = el.querySelector('.step-icon');
+  const title = el.querySelector('.step-title');
+  el.dataset.state = state;
+  wrap.className = 'w-6 h-6 rounded-full flex items-center justify-center step-icon-wrap transition-all';
+  title.className = 'font-label-sm text-[10px] step-title leading-tight';
+  if(state === 'done'){
+    wrap.classList.add('bg-secondary');
+    icon.className = 'material-symbols-outlined text-[12px] step-icon text-on-secondary';
+    icon.textContent = 'check';
+    title.classList.add('text-on-surface');
+  } else if(state === 'active'){
+    wrap.classList.add('bg-primary-container','border-2','border-primary');
+    icon.className = 'material-symbols-outlined text-[12px] step-icon text-on-primary-container';
+    icon.textContent = 'sync';
+    title.classList.add('text-primary','font-bold');
+    el.classList.add('animate-pulse');
+  } else {
+    wrap.classList.add('bg-surface-container-highest');
+    icon.className = 'material-symbols-outlined text-[12px] step-icon text-on-surface-variant';
+    icon.textContent = 'circle';
+    title.classList.add('text-on-surface-variant');
+    el.classList.remove('animate-pulse');
   }
 }
 
-/* ---------------- ACCORDION TOGGLE ---------------- */
-function toggleAccordion() {
+function highlightFlowStep(pipeline, activeStepId){
+  const steps = pipeline === 'call' ? CALL_STEPS : TYPE_STEPS;
+  document.getElementById('callFlowTracker').style.display = pipeline === 'call' ? 'flex' : 'none';
+  document.getElementById('typeFlowTracker').style.display = pipeline === 'type' ? 'flex' : 'none';
+
+  const activeIdx = steps.findIndex(s => s.id === activeStepId);
+  steps.forEach((s, i) => {
+    const el = document.getElementById(s.id);
+    if(!el) return;
+    el.classList.remove('animate-pulse');
+    if(activeIdx === -1){ setStepState(el, 'pending'); return; }
+    if(i < activeIdx) setStepState(el, 'done');
+    else if(i === activeIdx) setStepState(el, 'active');
+    else setStepState(el, 'pending');
+  });
+}
+
+/* ---------------- SESSION MANAGEMENT (NO LOGOUT ON RELOAD) ---------------- */
+window.addEventListener('DOMContentLoaded', checkSession);
+
+function checkSession(){
+  const savedDriver = localStorage.getItem('delivery_rescue_driver');
+  if(savedDriver && DRIVERS[savedDriver]){
+    currentDriver = savedDriver;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    const d = DRIVERS[savedDriver];
+    document.getElementById('driverNameLbl').textContent = `${d.name} — ${d.route}`;
+    
+    const currentOrigin = window.location.origin;
+    const isLocalFile = !currentOrigin || currentOrigin === 'null' || currentOrigin.startsWith('file');
+    document.getElementById('backendUrlInput').value = isLocalFile ? 'http://localhost:8000' : currentOrigin;
+
+    renderQueue();
+    initMap();
+    checkTwilioStatus();
+  }
+}
+
+/* ---------------- ACCORDION ---------------- */
+function toggleAccordion(){
   const content = document.getElementById('freeAddressAccordion');
   const arrow = document.getElementById('accordionArrow');
-  if (content.style.display === 'block') {
-    content.style.display = 'none';
-    arrow.textContent = '▼';
-  } else {
-    content.style.display = 'block';
-    arrow.textContent = '▲';
-  }
+  const hidden = content.classList.contains('hidden');
+  content.classList.toggle('hidden');
+  arrow.textContent = hidden ? 'expand_less' : 'expand_more';
+}
+
+/* ---------------- PASSWORD TOGGLE ---------------- */
+function togglePassword(){
+  const p = document.getElementById('password');
+  const icon = document.getElementById('password-toggle-icon');
+  if(p.type === 'password'){ p.type = 'text'; icon.textContent = 'visibility_off'; }
+  else { p.type = 'password'; icon.textContent = 'visibility'; }
 }
 
 /* ---------------- LOGIN ---------------- */
-function doLogin(){
-  const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value;
+document.getElementById('loginForm').addEventListener('submit', doLogin);
+
+function doLogin(e){
+  if(e) e.preventDefault();
+  const u = document.getElementById('driver-id').value.trim();
+  const p = document.getElementById('password').value;
   const d = DRIVERS[u];
+  const btn = document.getElementById('loginSubmitBtn');
+  const bar = document.getElementById('loading-bar');
+
   if(!d || d.pass !== p){
     document.getElementById('loginErr').textContent = "Invalid driver ID or password.";
     return;
   }
-  currentDriver = u;
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('dashboard').style.display = 'block';
-  document.getElementById('driverNameLbl').textContent = `👤 ${d.name} — ${d.route}`;
-  renderQueue();
-  initMap();
+  document.getElementById('loginErr').textContent = '';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span><span>Authenticating…</span>';
+  bar.classList.remove('hidden');
+
+  setTimeout(() => {
+    currentDriver = u;
+    localStorage.setItem('delivery_rescue_driver', u); // Save session
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('driverNameLbl').textContent = `${d.name} — ${d.route}`;
+    
+    const currentOrigin = window.location.origin;
+    const isLocalFile = !currentOrigin || currentOrigin === 'null' || currentOrigin.startsWith('file');
+    document.getElementById('backendUrlInput').value = isLocalFile ? 'http://localhost:8000' : currentOrigin;
+
+    renderQueue();
+    initMap();
+    checkTwilioStatus();
+  }, 500);
 }
 
 function doLogout(){
   currentDriver = null; currentOrder = null;
+  localStorage.removeItem('delivery_rescue_driver'); // Clear session
   document.getElementById('dashboard').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
-  document.getElementById('loginUser').value = '';
-  document.getElementById('loginPass').value = '';
+  document.getElementById('driver-id').value = '';
+  document.getElementById('password').value = '';
   document.getElementById('loginErr').textContent = '';
+  const btn = document.getElementById('loginSubmitBtn');
+  btn.disabled = false;
+  btn.innerHTML = '<span>Log In</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>';
+  document.getElementById('loading-bar').classList.add('hidden');
 }
 
 /* ---------------- QUEUE ---------------- */
 function renderQueue(){
   const d = DRIVERS[currentDriver];
   const list = document.getElementById('queueList');
+  document.getElementById('queueCountBadge').textContent = d.orders.length + ' Active';
   list.innerHTML = '';
+
   d.orders.forEach(o=>{
+    const isSelected = currentOrder && currentOrder.id === o.id;
+    const status = o._status || 'pending';
+    let pillClasses = 'bg-surface-container-highest text-on-surface-variant';
+    let pillText = 'Pending';
+    if(status === 'rescued'){ pillClasses = 'bg-secondary text-on-secondary'; pillText = 'Rescued'; }
+    else if(status === 'escalated'){ pillClasses = 'bg-error-container text-on-error-container'; pillText = 'Escalated'; }
+
+    const cardClasses = isSelected
+      ? 'bg-secondary-container hairline-border p-md rounded-lg border-l-4 border-secondary transition-all cursor-pointer'
+      : 'bg-surface-container-low hairline-border p-md rounded-lg hover:bg-surface-variant transition-all cursor-pointer';
+
+    const isUnclear = o.addressStatus === 'unclear' && status !== 'rescued';
+    const clarityNote = isUnclear
+      ? `<div class="flex items-center gap-unit text-error mt-xs"><span class="material-symbols-outlined text-[14px]">location_searching</span><span class="font-label-sm text-label-sm">Unclear — needs confirmation</span></div>`
+      : `<div class="flex items-center gap-unit text-secondary mt-xs"><span class="material-symbols-outlined text-[14px]">check_circle</span><span class="font-label-sm text-label-sm">Address clear</span></div>`;
+
     const div = document.createElement('div');
-    div.className = 'orderCard' + (o._status==='rescued'?' rescued':o._status==='escalated'?' escalated':'') + (currentOrder && currentOrder.id===o.id?' selected':'');
-    div.onclick = ()=>selectOrder(o.id);
-    const pillClass = o._status==='rescued'?'rescued':o._status==='escalated'?'escalated':'pending';
-    const pillText = o._status==='rescued'?'✅ Rescued':o._status==='escalated'?'⚠️ Escalated':'⏳ Pending';
-    const isUnclear = o.addressStatus === 'unclear' && o._status !== 'rescued';
-    const clarityPill = isUnclear
-      ? '<span class="statusPill escalated" style="margin-left:6px;">📍 Unclear — needs confirmation</span>'
-      : '<span class="statusPill rescued" style="margin-left:6px;">✅ Address clear</span>';
+    div.className = cardClasses;
+    div.onclick = () => selectOrder(o.id);
     div.innerHTML = `
-      <div class="oid">${o.id}</div>
-      <div class="cust">${o.customer}</div>
-      <div class="muted">${o.item}</div>
-      <div class="addr">"${o.raw}"</div>
-      <span class="statusPill ${pillClass}">${pillText}</span>${clarityPill}`;
+      <div class="flex justify-between items-start mb-sm">
+        <span class="font-label-md text-label-md text-primary font-bold font-mono">${o.id}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 ${pillClasses} rounded-full">${pillText}</span>
+      </div>
+      <p class="font-body-md text-body-md text-on-surface mb-unit">${o.customer}</p>
+      <p class="font-label-sm text-label-sm text-on-surface-variant mb-unit">${o.item}</p>
+      <div class="bg-surface-container-lowest/60 rounded p-xs font-mono text-[11px] text-on-surface-variant mt-xs">"${o.raw}"</div>
+      ${clarityNote}
+    `;
     list.appendChild(div);
   });
 }
@@ -410,37 +660,33 @@ function selectOrder(id){
 
   const needsAction = currentOrder.addressStatus === 'unclear' && currentOrder._status !== 'rescued';
 
-  document.getElementById('orderSummary').innerHTML = `
-    <div style="background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
-      <b>${currentOrder.id}</b> — ${currentOrder.customer}<br>
-      <span class="muted">${currentOrder.item}</span><br>
-      <span class="addr" style="font-family:monospace;font-size:12px;">"${currentOrder.raw}"</span>
-    </div>`;
-
   if(!needsAction){
-    document.getElementById('consolePlaceholder').style.display = 'block';
+    document.getElementById('consolePlaceholder').style.display = 'flex';
     document.getElementById('consolePlaceholder').innerHTML =
-      '✅ This address is already clear — no confirmation call needed. ' +
-      '(The rescue console only opens for orders flagged "Unclear".)';
+      `✅ ${currentOrder.id} is already clear — no confirmation call needed.<br>The rescue console only opens for orders flagged "Unclear".`;
     document.getElementById('consoleBody').style.display = 'none';
     return;
   }
 
   document.getElementById('consolePlaceholder').style.display = 'none';
-  document.getElementById('consoleBody').style.display = 'block';
+  document.getElementById('consoleBody').style.display = 'flex';
+
+  document.getElementById('summaryOrderId').textContent = currentOrder.id;
+  document.getElementById('summaryCustomer').textContent = currentOrder.customer;
+  document.getElementById('summaryAddr').textContent = `"${currentOrder.raw}"`;
+
   document.getElementById('phoneInput').value = '';
   document.getElementById('liveAddrBox').style.display = 'none';
   document.getElementById('callStatusMsg').textContent = '';
   document.getElementById('agentLog').innerHTML = '';
   document.getElementById('resultArea').innerHTML = '';
   document.getElementById('candArea').innerHTML = '';
-  const liveTranscript = document.getElementById('liveTranscriptBox');
-  if(liveTranscript) liveTranscript.remove();
-  
-  document.getElementById('callFlowTracker').style.display = activeTab === 'call' ? 'flex' : 'none';
-  document.getElementById('typeFlowTracker').style.display = activeTab === 'type' ? 'flex' : 'none';
-  highlightFlowStep(activeTab, '');
+  document.getElementById('confPct').textContent = '—';
+  document.getElementById('confFill').style.width = '0%';
 
+  resetFlowTracker('call');
+  resetFlowTracker('type');
+  highlightFlowStep(activeTab, '');
   resetMap();
   checkTwilioStatus();
   populateAddressDropdown();
@@ -449,51 +695,50 @@ function selectOrder(id){
 /* ---------------- TABS ---------------- */
 function switchTab(t){
   activeTab = t;
-  document.getElementById('tabCallBtn').classList.toggle('active', t==='call');
-  document.getElementById('tabTypeBtn').classList.toggle('active', t==='type');
+  const callBtn = document.getElementById('tabCallBtn');
+  const typeBtn = document.getElementById('tabTypeBtn');
+  if(t === 'call'){
+    callBtn.className = 'flex-1 px-md py-2 font-label-md text-label-md bg-white text-primary rounded-md shadow-sm transition-all';
+    typeBtn.className = 'flex-1 px-md py-2 font-label-md text-label-md text-on-surface-variant hover:bg-surface-variant rounded-md transition-all';
+  } else {
+    typeBtn.className = 'flex-1 px-md py-2 font-label-md text-label-md bg-white text-primary rounded-md shadow-sm transition-all';
+    callBtn.className = 'flex-1 px-md py-2 font-label-md text-label-md text-on-surface-variant hover:bg-surface-variant rounded-md transition-all';
+  }
   document.getElementById('callTab').style.display = t==='call' ? 'block' : 'none';
   document.getElementById('typeTab').style.display = t==='type' ? 'block' : 'none';
-  
-  if (t === 'call') {
-    document.getElementById('callFlowTracker').style.display = 'flex';
-    document.getElementById('typeFlowTracker').style.display = 'none';
-    highlightFlowStep('call', '');
-  } else {
-    document.getElementById('callFlowTracker').style.display = 'none';
-    document.getElementById('typeFlowTracker').style.display = 'flex';
-    highlightFlowStep('type', '');
-  }
+  highlightFlowStep(t, '');
 }
 
-/* ---------------- TWILIO STATUS CHECK ---------------- */
+/* ---------------- TWILIO STATUS ---------------- */
 async function checkTwilioStatus(){
   const warn = document.getElementById('twilioWarn');
   try{
     const r = await fetch(backendUrl() + '/api/twilio/status');
     const j = await r.json();
     if(!j.configured){
-      warn.style.display = 'block';
-      warn.textContent = '⚠️ Twilio not configured on backend (missing: ' + j.missing.join(', ') + '). Use "Type Instead" tab, or set env vars — see README.';
+      warn.classList.remove('hidden');
+      warn.textContent = '⚠️ Twilio not configured on backend (missing: ' + j.missing.join(', ') + '). Use "Type Instead", or set env vars.';
     } else {
-      warn.style.display = 'none';
+      warn.classList.add('hidden');
     }
   }catch(e){
-    warn.style.display = 'block';
-    warn.textContent = '❌ Cannot reach backend at ' + backendUrl() + '. Is uvicorn running? Use "Type Instead" tab as fallback.';
+    warn.classList.remove('hidden');
+    warn.textContent = '❌ Cannot reach backend at ' + backendUrl() + '. Is uvicorn running? Use "Type Instead" as fallback.';
   }
 }
 
 function backendUrl(){ return document.getElementById('backendUrlInput').value.replace(/\/$/,''); }
 
-/* ---------------- CALL TAB (Twilio) ---------------- */
+/* ---------------- CALL TAB ---------------- */
 async function startCall(){
   const phone = document.getElementById('phoneInput').value.trim();
   if(!phone){ alert('Enter a phone number first — no saved/mock numbers on purpose.'); return; }
 
+  resetFlowTracker('call');
   highlightFlowStep('call', 'step_c1');
 
   const btn = document.getElementById('startCallBtn');
-  btn.disabled = true; btn.textContent = '📞 Calling…';
+  btn.disabled = true; btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span><span>Calling…</span>';
   document.getElementById('callStatusMsg').textContent = 'Placing call via Twilio…';
   document.getElementById('agentLog').innerHTML = '';
   document.getElementById('resultArea').innerHTML = '';
@@ -509,7 +754,6 @@ async function startCall(){
     if(!resp.ok){ throw new Error(data.detail || 'Call failed'); }
 
     highlightFlowStep('call', 'step_c2');
-
     document.getElementById('liveAddrBox').style.display = 'block';
     document.getElementById('liveAddrTxt').textContent = currentOrder.raw;
     document.getElementById('callStatusMsg').textContent = '📞 Ringing… pick up and read the address above.';
@@ -517,20 +761,20 @@ async function startCall(){
     pollTwilioResult(data.call_sid);
   }catch(e){
     document.getElementById('callStatusMsg').textContent = '❌ ' + e.message + ' — try the "Type Instead" tab.';
-    btn.disabled = false; btn.textContent = '📞 Start Call';
+    btn.disabled = false; btn.innerHTML = '<span class="material-symbols-outlined">call</span><span>Start Call</span>';
     highlightFlowStep('call', '');
   }
 }
 
 const CALL_STAGE_LABELS = {
-  calling:           '📞 Call in progress…',
+  calling:            '📞 Call in progress…',
   downloading_audio: '⬇️ Downloading recording from Twilio…',
   transcribing:      '🧠 Transcribing audio with Whisper…',
-  transcribed:       '📝 Transcript ready — extracting landmarks & geocoding…',
+  transcribed:        '📝 Transcript ready — extracting landmarks & geocoding…',
   spatial_processing:'🗺️ Pinpointing location…',
   route_processing:  '🧭 Deciding action (auto-push / flag / retry)…',
   done:              '✅ Done',
-  error:             '❌ Error',
+  error:              '❌ Error',
 };
 
 function pollTwilioResult(callSid){
@@ -538,57 +782,46 @@ function pollTwilioResult(callSid){
   pollTimer = setInterval(async ()=>{
     try{
       const r = await fetch(backendUrl() + '/api/twilio/result/' + callSid);
-      const data = await r.json(); 
+      const data = await r.json();
 
       document.getElementById('callStatusMsg').textContent =
         CALL_STAGE_LABELS[data.status] || data.status_message || '⏳ Working…';
 
-      if (data.status === 'calling') {
-        highlightFlowStep('call', 'step_c2');
-      } else if (data.status === 'downloading_audio' || data.status === 'transcribing') {
-        highlightFlowStep('call', 'step_c3');
-      } else if (data.status === 'transcribed' || data.node === 'voice_agent') {
-        highlightFlowStep('call', 'step_c4');
-      } else if (data.status === 'spatial_processing' || data.status === 'route_processing' || data.status === 'done') {
-        highlightFlowStep('call', 'step_c5');
-      }
+      if (data.status === 'calling') highlightFlowStep('call', 'step_c2');
+      else if (data.status === 'downloading_audio' || data.status === 'transcribing') highlightFlowStep('call', 'step_c3');
+      else if (data.status === 'transcribed' || data.node === 'voice_agent') highlightFlowStep('call', 'step_c4');
+      else if (data.status === 'spatial_processing' || data.status === 'route_processing' || data.status === 'done') highlightFlowStep('call', 'step_c5');
 
-      if(data.status !== 'calling'){
-        document.getElementById('liveAddrBox').style.display = 'none';
-      }
+      if(data.status !== 'calling') document.getElementById('liveAddrBox').style.display = 'none';
 
       if(data.transcript){
         let box = document.getElementById('liveTranscriptBox');
         if(!box){
           box = document.createElement('div');
           box.id = 'liveTranscriptBox';
-          box.style.cssText = 'background:#F3E8FF;border:1px solid #D8B4FE;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px;';
+          box.className = 'mt-sm p-sm rounded-lg bg-surface-container-low hairline-border font-body-md text-sm';
           document.getElementById('callStatusMsg').insertAdjacentElement('afterend', box);
         }
         box.innerHTML = '📝 <b>Transcript:</b> "' + data.transcript + '"' +
-          (data.detected_language ? ' <span class="muted">(detected: ' + data.detected_language + ')</span>' : '');
+          (data.detected_language ? ' <span class="text-on-surface-variant text-xs">(detected: ' + data.detected_language + ')</span>' : '');
       }
 
-      if (data.steps && data.steps.length > 0) {
-        renderAgentLogs(data.steps);
-      }
+      if (data.steps && data.steps.length > 0) renderAgentLogs(data.steps);
 
-      if (data.final && data.final.confidence_score !== undefined) {
+      if (data.final && data.final.confidence_score !== undefined){
         const conf = data.final.confidence_score;
-        const confBar = document.querySelector('.confBar .fill');
-        if (confBar) {
-          confBar.style.width = (conf * 100) + '%';
-          confBar.style.background = conf > 0.75 ? '#00A86B' : conf > 0.5 ? '#FF8C00' : '#E53935';
-        }
+        const pct = Math.round(conf * 100);
+        document.getElementById('confPct').textContent = pct + '%';
+        const fill = document.getElementById('confFill');
+        fill.style.width = pct + '%';
+        fill.className = 'h-full transition-all duration-500 ' + (conf > 0.75 ? 'bg-secondary' : conf > 0.5 ? 'bg-tertiary-fixed-dim' : 'bg-error');
       }
 
-      if (data.final && data.final.final_gps && data.final.final_gps.lat) {
+      if (data.final && data.final.final_gps && data.final.final_gps.lat){
         const gps = data.final.final_gps;
-        if (map) {
+        if (map){
           map.setView([gps.lat, gps.lng], 15);
-          L.circleMarker([gps.lat, gps.lng], {
-            radius: 12, color: '#00A86B', fillColor: '#00A86B', fillOpacity: 0.7
-          }).addTo(map);
+          L.circleMarker([gps.lat, gps.lng], { radius: 12, color:'#53634d', fillColor:'#53634d', fillOpacity:0.7 }).addTo(map);
         }
       }
 
@@ -596,134 +829,35 @@ function pollTwilioResult(callSid){
         clearInterval(pollTimer);
         document.getElementById('callStatusMsg').textContent = '✅ Done. Transcript: "' + (data.transcript||'') + '"';
         document.getElementById('startCallBtn').disabled = false;
-        document.getElementById('startCallBtn').textContent = '📞 Start Call';
+        document.getElementById('startCallBtn').innerHTML = '<span class="material-symbols-outlined">call</span><span>Start Call</span>';
         renderRun(data);
       } else if(data.status === 'error'){
         clearInterval(pollTimer);
         document.getElementById('callStatusMsg').textContent = '❌ ' + (data.error || 'Processing failed') + ' — try "Type Instead".';
         document.getElementById('startCallBtn').disabled = false;
-        document.getElementById('startCallBtn').textContent = '📞 Start Call';
+        document.getElementById('startCallBtn').innerHTML = '<span class="material-symbols-outlined">call</span><span>Start Call</span>';
       }
     }catch(e){ console.error('poll error', e); }
   }, 1200);
 }
 
-// SHARED AGENT VISUAL LAYER HELPER
-function renderAgentLogs(steps) {
+function renderAgentLogs(steps){
   const logContainer = document.getElementById('agentLog');
   if(!logContainer) return;
   const colors = {
-    voice_agent: '#9B2FCB', spatial_agent: '#FF8C00',
-    route_agent: '#00A86B', escalate: '#E53935',
+    voice_agent: 'text-primary', spatial_agent: 'text-tertiary-fixed-dim',
+    route_agent: 'text-secondary', escalate: 'text-error',
   };
   logContainer.innerHTML = steps.map(step => {
     const agentName = step.node ? step.node.replace('_',' ') : (step.agent || 'Agent');
     const detailMsg = step.state?.status_message || step.detail || '';
-    const color = colors[step.node] || colors[step.agent] || '#6B7280';
-    return `
-      <div class="log-item">
-        <div class="dot" style="background:${color};"></div>
-        <b style="color:${color};">${agentName}:</b> ${detailMsg}
-      </div>
-    `;
+    const color = colors[step.node] || colors[step.agent] || 'text-on-surface-variant';
+    return `<div class="flex gap-md mb-1"><span class="${color} font-bold capitalize">${agentName}:</span> <span>${detailMsg}</span></div>`;
   }).join('');
+  logContainer.scrollTop = logContainer.scrollHeight;
 }
 
-// ACCORDION / FREE-FORM INPUT PROCESSING FUNCTION (STRICTLY INDIA)
-async function testFreeAddress(event) {
-  const address = document.getElementById('freeAddress').value.trim();
-  const city = document.getElementById('freeCity').value.trim();
-  const stateVal = document.getElementById('freeState').value.trim();
-  const country = "India";
-  
-  if (!address) {
-    alert('Enter an address first');
-    return;
-  }
-  
-  highlightFlowStep('type', 'step_t1');
-  
-  const btn = event.target;
-  btn.disabled = true;
-  btn.textContent = '⏳ Processing...';
-  resetMap();
-  document.getElementById('candArea').innerHTML = '';
-  document.getElementById('resultArea').innerHTML = '';
-  
-  highlightFlowStep('type', 'step_t2');
-
-  try {
-    const response = await fetch(`${backendUrl()}/api/manual-rescue`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        order_id: 'FREE-TEST-' + Date.now(),
-        transcript: address + (city ? ", " + city : "") + (stateVal ? ", " + stateVal : ""),
-        pincode: '',
-        city_hint: city,
-        state_hint: stateVal,
-        country_hint: country
-      })
-    });
-    
-    const data = await response.json();
-    
-    highlightFlowStep('type', 'step_t3');
-
-    if (data.steps) {
-      renderAgentLogs(data.steps);
-    }
-    const final = data.final || {};
-    const conf = final.confidence_score || 0;
-    const pct = Math.round(conf * 100);
-    
-    document.getElementById('confPct').textContent = pct + '%';
-    const fill = document.getElementById('confFill');
-    if (fill) {
-      fill.style.width = pct + '%';
-      fill.style.background = pct >= 75 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)';
-    }
-
-    if (final.final_gps && final.final_gps.lat !== undefined && final.final_gps.lng !== undefined) {
-      const gps = final.final_gps;
-      const cls = gps.action === 'auto_push' ? 'ok' : gps.action === 'push_flagged' ? 'flag' : 'fail';
-      
-      document.getElementById('resultArea').innerHTML = `
-        <div class="resultBox ${cls}">
-          📍 <b>${gps.display_name || 'Test Location'}</b><br>
-          Action: <b>${gps.action}</b><br>
-          <a href="https://www.google.com/maps?q=${gps.lat},${gps.lng}" target="_blank">Open in Google Maps →</a>
-        </div>`;
-        
-      placePin(gps.lat, gps.lng, gps.display_name || "Resolved Point");
-    } else {
-      document.getElementById('resultArea').innerHTML = `
-        <div class="resultBox fail">
-          ❓ <b>Location could not be strictly resolved inside India boundaries.</b>
-        </div>`;
-    }
-        
-    const geo = final.geocode_result || {};
-    if (geo.ambiguous && geo.candidates && geo.candidates.length) {
-      let html = `<div class="muted" style="margin-top:10px;">⚠️ Multiple matches found — check points on map:</div>`;
-      geo.candidates.forEach((c) => {
-        const safeName = c.display_name.replace(/"/g, '');
-        html += `<button class="candBtn" onclick='placePin(${c.lat},${c.lng},"${safeName}")'>📍 ${c.display_name} (${Math.round(c.raw_score * 100)}% match)</button>`;
-      });
-      document.getElementById('candArea').innerHTML = html;
-      plotCandidates(geo.candidates, final.final_gps);
-    }
-    
-  } catch (err) {
-    console.error('Frontend Fetch Error:', err);
-    highlightFlowStep('type', '');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '🔍 Geocode';
-  }
-}
-
-/* ---------------- TYPE TAB (manual fallback) ---------------- */
+/* ---------------- TYPE TAB ---------------- */
 function populateAddressDropdown(){
   const d = DRIVERS[currentDriver];
   const sel = document.getElementById('addrDropdown');
@@ -738,6 +872,7 @@ function onDropdownPick(){
   document.getElementById('typedPincode').value = picked.pincode;
   document.getElementById('typedCity').value = picked.city;
 }
+
 async function runManual(){
   const transcript = document.getElementById('typedAddr').value.trim();
   const pincode = document.getElementById('typedPincode').value.trim();
@@ -746,13 +881,12 @@ async function runManual(){
   const country = document.getElementById('typedCountry').value.trim();
   if(!transcript){ alert('Type or pick an address first.'); return; }
 
+  resetFlowTracker('type');
   highlightFlowStep('type', 'step_t1');
-
-  document.getElementById('agentLog').innerHTML = '<div class="muted">Running agents…</div>';
+  document.getElementById('agentLog').innerHTML = '<div class="text-on-surface-variant">Running agents…</div>';
   document.getElementById('resultArea').innerHTML = '';
   document.getElementById('candArea').innerHTML = '';
   resetMap();
-  
   highlightFlowStep('type', 'step_t2');
 
   try{
@@ -761,31 +895,26 @@ async function runManual(){
       body: JSON.stringify({ order_id: currentOrder.id, transcript, pincode, city_hint: city, state_hint: stateVal, country_hint: country })
     });
     const j = await r.json();
-    
     highlightFlowStep('type', 'step_t3');
     renderRun(j);
   }catch(e){
     console.error('Frontend Fetch Error:', e);
-    document.getElementById('agentLog').innerHTML = '<div class="muted">❌ Could not reach backend at ' + backendUrl() + '</div>';
+    document.getElementById('agentLog').innerHTML = '<div class="text-error">❌ Could not reach backend at ' + backendUrl() + '</div>';
     highlightFlowStep('type', '');
   }
 }
 
-/* ---------------- SHARED: render agent trace + result + map ---------------- */
+/* ---------------- SHARED: render run result ---------------- */
 function renderRun(run){
-  if (run.steps && run.steps.length > 0) {
-    renderAgentLogs(run.steps);
-  }
+  if (run.steps && run.steps.length > 0) renderAgentLogs(run.steps);
 
   const final = run.final || {};
   const conf = final.confidence_score || 0;
   const pct = Math.round(conf*100);
   document.getElementById('confPct').textContent = pct + '%';
   const fill = document.getElementById('confFill');
-  if (fill) {
-    fill.style.width = pct + '%';
-    fill.style.background = pct>=75 ? 'var(--green)' : pct>=50 ? 'var(--orange)' : 'var(--red)';
-  }
+  fill.style.width = pct + '%';
+  fill.className = 'h-full transition-all duration-500 ' + (pct>=75 ? 'bg-secondary' : pct>=50 ? 'bg-tertiary-fixed-dim' : 'bg-error');
 
   const gps = final.final_gps || {};
   const resultArea = document.getElementById('resultArea');
@@ -796,26 +925,28 @@ function renderRun(run){
   renderQueue();
 
   if(gps.lat){
-    const cls = gps.action==='auto_push' ? 'ok' : gps.action==='push_flagged' ? 'flag' : 'fail';
-    resultArea.innerHTML = `<div class="resultBox ${cls}">
+    const cls = gps.action==='auto_push' ? 'bg-secondary-container border-secondary/30 text-on-secondary-container'
+              : gps.action==='push_flagged' ? 'bg-tertiary-container/10 border-tertiary-fixed-dim text-on-tertiary-fixed-variant'
+              : 'bg-error-container border-error/30 text-on-error-container';
+    resultArea.innerHTML = `<div class="p-md rounded-lg border ${cls} font-body-md text-sm leading-relaxed">
       📍 <b>${gps.display_name||'Location'}</b><br>
       Action: <b>${gps.action}</b>${gps.flagged_for_review?' (flagged for ops)':''}<br>
-      <a href="https://www.google.com/maps?q=${gps.lat},${gps.lng}" target="_blank">Open in Google Maps →</a>
+      <a class="underline" href="https://www.google.com/maps?q=${gps.lat},${gps.lng}" target="_blank">Open in Google Maps →</a>
     </div>`;
     placePin(gps.lat, gps.lng, gps.display_name);
   } else if(final.status === 'escalated'){
-    resultArea.innerHTML = `<div class="resultBox fail">
+    resultArea.innerHTML = `<div class="p-md rounded-lg border bg-error-container border-error/30 text-on-error-container font-body-md text-sm">
       🧑‍💼 Could not resolve — escalated to human ops after ${final.retry_count||0} attempts.<br>
-      <button class="actionBtn secondary" style="margin-top:8px;" onclick="retryWithMoreDetail()">🔁 Try Again — Add More Detail</button>
+      <button onclick="retryWithMoreDetail()" class="mt-sm bg-primary text-on-primary px-md py-2 rounded-lg text-xs font-bold">🔁 Try Again — Add More Detail</button>
     </div>`;
   }
 
   const geo = final.geocode_result || {};
   if(geo.ambiguous && geo.candidates && geo.candidates.length){
-    let html = `<div class="muted" style="margin-top:10px;">⚠️ ${geo.ambiguity_note || 'Multiple matches found'} — tap the correct one:</div>`;
+    let html = `<div class="text-on-surface-variant font-label-sm text-label-sm mt-sm mb-xs">⚠️ ${geo.ambiguity_note || 'Multiple matches found'} — tap the correct one:</div>`;
     geo.candidates.forEach((c)=>{
       const safeName = c.display_name.replace(/"/g,'');
-      html += `<button class="candBtn" onclick='confirmCandidate(${c.lat},${c.lng},"${safeName}")'>📍 ${c.display_name} (${Math.round(c.raw_score*100)}% raw match)</button>`;
+      html += `<button class="w-full text-left bg-white hairline-border rounded-lg p-sm text-xs hover:border-primary transition-colors" onclick='confirmCandidate(${c.lat},${c.lng},"${safeName}")'>📍 ${c.display_name} (${Math.round(c.raw_score*100)}% raw match)</button>`;
     });
     candArea.innerHTML = html;
     plotCandidates(geo.candidates, gps);
@@ -832,13 +963,91 @@ function confirmCandidate(lat,lng,name){
   placePin(lat,lng,name + ' (driver-confirmed)');
   currentOrder._status = 'rescued';
   renderQueue();
-  document.getElementById('resultArea').innerHTML += `<div class="resultBox ok" style="margin-top:8px;">✅ Driver confirmed: ${name}</div>`;
+  document.getElementById('resultArea').innerHTML += `<div class="mt-sm p-md rounded-lg border bg-secondary-container border-secondary/30 text-on-secondary-container font-body-md text-sm">✅ Driver confirmed: ${name}</div>`;
 }
 
-/* ---------------- MAP (Leaflet + OSM, no key needed) ---------------- */
+/* ---------------- ACCORDION FREE-FORM GEOCODE TEST ---------------- */
+async function testFreeAddress(event){
+  const address = document.getElementById('freeAddress').value.trim();
+  const city = document.getElementById('freeCity').value.trim();
+  const stateVal = document.getElementById('freeState').value.trim();
+  const country = "India";
+  if (!address) { alert('Enter an address first'); return; }
+
+  resetFlowTracker('type');
+  highlightFlowStep('type', 'step_t1');
+  const btn = event.target.closest('button');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span><span>Processing…</span>';
+  resetMap();
+  document.getElementById('candArea').innerHTML = '';
+  document.getElementById('resultArea').innerHTML = '';
+  highlightFlowStep('type', 'step_t2');
+
+  try{
+    const response = await fetch(`${backendUrl()}/api/manual-rescue`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        order_id: 'FREE-TEST-' + Date.now(),
+        transcript: address,
+        pincode: '', 
+        city_hint: city, 
+        state_hint: stateVal, 
+        country_hint: country
+      })
+    });
+    const data = await response.json();
+    highlightFlowStep('type', 'step_t3');
+    if (data.steps) renderAgentLogs(data.steps);
+
+    const final = data.final || {};
+    const conf = final.confidence_score || 0;
+    const pct = Math.round(conf * 100);
+    document.getElementById('confPct').textContent = pct + '%';
+    const fill = document.getElementById('confFill');
+    fill.style.width = pct + '%';
+    fill.className = 'h-full transition-all duration-500 ' + (pct>=75 ? 'bg-secondary' : pct>=50 ? 'bg-tertiary-fixed-dim' : 'bg-error');
+
+    if (final.final_gps && final.final_gps.lat !== undefined && final.final_gps.lng !== undefined){
+      const gps = final.final_gps;
+      const cls = gps.action==='auto_push' ? 'bg-secondary-container border-secondary/30 text-on-secondary-container'
+                : gps.action==='push_flagged' ? 'bg-tertiary-container/10 border-tertiary-fixed-dim text-on-tertiary-fixed-variant'
+                : 'bg-error-container border-error/30 text-on-error-container';
+      document.getElementById('resultArea').innerHTML = `<div class="p-md rounded-lg border ${cls} font-body-md text-sm leading-relaxed">
+        📍 <b>${gps.display_name || 'Test Location'}</b><br>
+        Action: <b>${gps.action}</b><br>
+        <a class="underline" href="https://www.google.com/maps?q=${gps.lat},${gps.lng}" target="_blank">Open in Google Maps →</a>
+      </div>`;
+      placePin(gps.lat, gps.lng, gps.display_name || "Resolved Point");
+    } else {
+      document.getElementById('resultArea').innerHTML = `<div class="p-md rounded-lg border bg-error-container border-error/30 text-on-error-container font-body-md text-sm">
+        ❓ Location could not be strictly resolved inside India boundaries.</div>`;
+    }
+
+    const geo = final.geocode_result || {};
+    if (geo.ambiguous && geo.candidates && geo.candidates.length){
+      let html = `<div class="text-on-surface-variant font-label-sm text-label-sm mt-sm mb-xs">⚠️ Multiple matches found — check points on map:</div>`;
+      geo.candidates.forEach((c) => {
+        const safeName = c.display_name.replace(/"/g, '');
+        html += `<button class="w-full text-left bg-white hairline-border rounded-lg p-sm text-xs hover:border-primary transition-colors" onclick='placePin(${c.lat},${c.lng},"${safeName}")'>📍 ${c.display_name} (${Math.round(c.raw_score * 100)}% match)</button>`;
+      });
+      document.getElementById('candArea').innerHTML = html;
+      plotCandidates(geo.candidates, final.final_gps);
+    }
+  } catch (err){
+    console.error('Frontend Fetch Error:', err);
+    document.getElementById('agentLog').innerHTML = '<div class="text-error">❌ Could not reach backend at ' + backendUrl() + '</div>';
+    highlightFlowStep('type', '');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">search</span><span>Geocode</span>';
+  }
+}
+
+/* ---------------- MAP (Leaflet + OSM) ---------------- */
 function initMap(){
   if (map) return;
-  map = L.map('map').setView([23.5, 78.5], 5);
+  map = L.map('map', { zoomControl: true }).setView([23.5, 78.5], 5);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution:'&copy; OpenStreetMap contributors', maxZoom:18
   }).addTo(map);
@@ -860,19 +1069,12 @@ function plotCandidates(candidates, mainGps){
   candidateMarkers.forEach(m=>map.removeLayer(m)); candidateMarkers=[];
   const bounds = [];
   candidates.forEach(c=>{
-    const m = L.circleMarker([c.lat,c.lng], {radius:8, color:'#9B2FCB', fillOpacity:0.5}).addTo(map).bindPopup(c.display_name);
+    const m = L.circleMarker([c.lat,c.lng], {radius:8, color:'#142450', fillOpacity:0.5}).addTo(map).bindPopup(c.display_name);
     candidateMarkers.push(m);
     bounds.push([c.lat,c.lng]);
   });
   if(mainGps && mainGps.lat) bounds.push([mainGps.lat, mainGps.lng]);
-  if(bounds.length && map) {
-    map.fitBounds(bounds, {padding:[30,30], maxZoom:14});
-  }
+  if(bounds.length && map) map.fitBounds(bounds, {padding:[30,30], maxZoom:14});
 }
-window.addEventListener('DOMContentLoaded', (event) => {
-    document.getElementById('backendUrlInput').value = window.location.origin;
-});
-  
 </script>
-</body>
-</html>
+</body></html>

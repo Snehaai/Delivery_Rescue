@@ -95,7 +95,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],   # tighten in production
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -330,7 +330,6 @@ async def _osm_search(query: str, pincode: str = "", country: str = "in") -> dic
 
     await _nominatim_rate_limit()
 
-    # Build clean structured query with commas for OpenStreetMap
     query_parts = [p.strip() for p in query.split(",") if p and p.strip()]
     if pincode and pincode.strip() not in query_parts:
         query_parts.append(pincode.strip())
@@ -362,7 +361,6 @@ async def _osm_search(query: str, pincode: str = "", country: str = "in") -> dic
         top = results[0]
         raw_conf = float(top.get("importance", 0.35))
         
-        # Give strong default baseline for valid OSM hits
         osm_conf = max(raw_conf * 1.2, 0.75)
         
         return {
@@ -436,7 +434,7 @@ async def voice_agent(state: RescueState) -> dict:
 
     if not call_answered and not state.get("fallback_triggered"):
         updates["fallback_triggered"] = True
-        updates["status_message"] = "json No answer. Sending WhatsApp voice note in local dialect..."
+        updates["status_message"] = "💬 No answer. Sending WhatsApp voice note in local dialect..."
         log.info(f"[{state['order_id']}] No answer — WhatsApp fallback triggered")
         if not transcript:
             return {
@@ -585,19 +583,20 @@ async def spatial_agent(state: RescueState) -> dict:
         "status_message": "🗺️ Searching landmark database...",
     }
 
-    landmarks   = state.get("extracted_landmarks", [])
-    pincode     = state.get("pincode", "")
-    city        = state.get("inferred_city", "") or state.get("city_hint", "")
-    state_hint  = state.get("state_hint", "")
-    country_hint = state.get("country_hint", "")
-    noise       = state.get("noise_detected", False)
-    retry       = state["retry_count"]
-    directions  = state.get("extracted_directions", [])
-    identifiers = state.get("extracted_identifiers", [])
-    conf_hint   = state.get("extraction_confidence_hint", "medium")
+    raw_landmarks = state.get("extracted_landmarks", [])
+    pincode       = state.get("pincode", "")
+    city          = state.get("inferred_city", "") or state.get("city_hint", "")
+    state_hint    = state.get("state_hint", "")
+    country_hint  = state.get("country_hint", "")
+    noise         = state.get("noise_detected", False)
+    directions    = state.get("extracted_directions", [])
+    identifiers   = state.get("extracted_identifiers", [])
+    conf_hint     = state.get("extraction_confidence_hint", "medium")
 
+    # CLEAN TOKEN LOGIC FIX: Sanitize landmarks for robust searching
+    landmarks = [re.sub(r'[^\w\s]', '', lm).strip() for lm in raw_landmarks if lm and lm.strip()]
     if not landmarks:
-        landmarks = [state.get("audio_transcript", "")]
+        landmarks = [re.sub(r'[^\w\s]', '', state.get("audio_transcript", "")).strip()]
 
     # 1. Local Search First
     local_result = _local_search(landmarks, pincode, city, directions, identifiers, conf_hint)
@@ -624,7 +623,7 @@ async def spatial_agent(state: RescueState) -> dict:
         })
         return updates
 
-    # 2. OSM Search with Structured Comma-Separated Format
+    # 2. OSM Search with Cleaned Comma-Separated Query Format
     query_parts = []
     if landmarks:
         query_parts.append(", ".join(landmarks))
@@ -642,12 +641,11 @@ async def spatial_agent(state: RescueState) -> dict:
     if osm_result:
         conf = osm_result.get("confidence", 0.70)
         
-        # SMART BOOST: Check if primary landmark tokens exist in display_name
         osm_display = osm_result.get("display_name", "").lower()
         matched_landmarks = [lm for lm in landmarks if lm.lower().strip() in osm_display]
         
         if matched_landmarks:
-            conf = max(conf, 0.85) # High confidence when primary landmark exists in output
+            conf = max(conf, 0.85)
 
         if noise:
             conf *= 0.90
@@ -855,6 +853,8 @@ async def rescue_ws(ws: WebSocket, order_id: str):
             "raw_address":          data.get("raw_address", ""),
             "pincode":              data.get("pincode", ""),
             "city_hint":            data.get("city_hint", ""),
+            "state_hint":           data.get("state_hint", ""),
+            "country_hint":         data.get("country_hint", ""),
             "language":             data.get("language", "Hindi"),
             "call_answered":        data.get("call_answered", True),
             "fallback_triggered":   False,
@@ -974,11 +974,11 @@ async def mock_call(req: MockCallRequest):
 #  REST: MANUAL RESCUE
 # ──────────────────────────────────────────────────────────────
 class ManualRescueRequest(BaseModel):
-    order_id:   str
-    transcript: str
-    pincode:    str = ""
-    city_hint:  str = ""
-    state_hint: str = ""
+    order_id:     str
+    transcript:   str
+    pincode:      str = ""
+    city_hint:    str = ""
+    state_hint:   str = ""
     country_hint: str = ""
 
 @app.post("/api/manual-rescue")
@@ -1012,11 +1012,11 @@ def _get_twilio_client():
     return Client(sid, token)
 
 class TwilioCallRequest(BaseModel):
-    to:         str
-    order_id:   str
-    pincode:    str = ""
-    city_hint:  str = ""
-    state_hint: str = ""
+    to:           str
+    order_id:     str
+    pincode:      str = ""
+    city_hint:    str = ""
+    state_hint:   str = ""
     country_hint: str = ""
 
 @app.get("/api/twilio/status")
@@ -1031,7 +1031,7 @@ async def twilio_call(req: TwilioCallRequest):
     if not _twilio_env_ok():
         raise HTTPException(status_code=400, detail=(
             "Twilio not configured. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, "
-            "TWILIO_PHONE_NUMBER, and PUBLIC_BASE_URL (your ngrok https URL)."
+            "TWILIO_PHONE_NUMBER, and PUBLIC_BASE_URL (your Render/ngrok URL)."
         ))
     try:
         client = _get_twilio_client()
@@ -1133,7 +1133,7 @@ async def _process_twilio_recording(call_sid: str, recording_url: str):
             Path(tmp_path).unlink(missing_ok=True)
 
         if not transcript:
-            publish(status="error", error="Empty transcript — check Groq API Key / call recording.")
+            publish(status="error", error="Empty transcript — check Groq API Key or call recording.")
             return
 
         publish(
